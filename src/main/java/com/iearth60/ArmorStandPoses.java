@@ -1,16 +1,25 @@
 package com.iearth60;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 
 import net.minecraft.core.Rotations;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 
 public final class ArmorStandPoses {
 
-    private record Pose (
+    private static final Map<UUID, Integer> LAST_REDSTONE_POWER = new HashMap<>();
+
+    private record Pose(
             String name,
             Rotations head,
             Rotations body,
@@ -33,10 +42,11 @@ public final class ArmorStandPoses {
             Rotations leftLeg,
             Rotations rightLeg
     ) {
-        return  new Pose(name, head, body, leftArm, rightArm, leftLeg, rightLeg);
+        return new Pose(name, head, body, leftArm, rightArm, leftLeg, rightLeg);
     }
 
     private static final List<Pose> POSES = List.of(
+
             pose("Default",
                     r(0, 0, 0),
                     r(0, 0, 0),
@@ -133,7 +143,6 @@ public final class ArmorStandPoses {
                     r(0, 0, 13),
                     r(-119, -42, 0)),
 
-
             pose("Hero",
                     r(-4, 67, 0),
                     r(0, 8, 0),
@@ -141,14 +150,28 @@ public final class ArmorStandPoses {
                     r(-99, 63, 0),
                     r(0, -75, -8),
                     r(4, 63, 8))
-            );
+    );
 
     private ArmorStandPoses() {
     }
 
     public static void register() {
+        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+            if (entity instanceof ArmorStand stand) {
+                stand.setShowArms(true);
+            }
+        });
+
+        ServerEntityEvents.ENTITY_UNLOAD.register((entity, world) -> {
+            if (entity instanceof ArmorStand stand) {
+                LAST_REDSTONE_POWER.remove(stand.getUUID());
+            }
+
+        });
+
         UseEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
-            if(!(entity instanceof ArmorStand stand)) {
+
+            if (!(entity instanceof ArmorStand stand)) {
                 return InteractionResult.PASS;
             }
 
@@ -162,19 +185,56 @@ public final class ArmorStandPoses {
 
             if (!level.isClientSide()) {
                 stand.setShowArms(true);
-
                 int currentPose = findCurrentPose(stand);
-
                 int nextPose = (currentPose + 1) % POSES.size();
-
                 applyPose(stand, POSES.get(nextPose));
             }
 
             return InteractionResult.SUCCESS;
         });
+
+        ServerTickEvents.END_WORLD_TICK.register(world -> {
+
+            for (Entity entity : world.getAllEntities()) {
+
+                if (!(entity instanceof ArmorStand stand)) {
+                    continue;
+                }
+
+                UUID id = stand.getUUID();
+
+                int power = world.getBestNeighborSignal(stand.blockPosition());
+
+                Integer previousPower = LAST_REDSTONE_POWER.put(id, power);
+
+                if (previousPower == null) {
+                    if (power > 0) {
+                        int index = poseIndexForPower(power);
+                        applyPose(stand, POSES.get(index));
+                    }
+
+                    continue;
+                }
+
+                if (previousPower != power) {
+                    int index = poseIndexForPower(power);
+                    applyPose(stand, POSES.get(index));
+                }
+            }
+        });
+
+    }
+
+    private static int poseIndexForPower(int power) {
+        if (power <= 1) {
+            return 0;
+        }
+
+        return Math.min(power - 1, POSES.size() - 1);
     }
 
     private static void applyPose(ArmorStand stand, Pose pose) {
+
         stand.setHeadPose(pose.head());
         stand.setBodyPose(pose.body());
 
@@ -198,7 +258,9 @@ public final class ArmorStandPoses {
             ) {
                 return i;
             }
+
         }
+
         return -1;
     }
 
