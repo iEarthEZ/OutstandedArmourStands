@@ -1,6 +1,7 @@
 # Outstanded Armour Stands
 
-**Give your armour stands a little more character.**
+<img width="404" height="398" alt="modicon" src="https://github.com/user-attachments/assets/43c7819f-ab2e-46e9-91b5-e37a15a3df4b" />
+
 
 Outstanded Armour Stands is a Fabric mod for Minecraft Java Edition that makes armour stands more useful and expressive bringing all the features of bedrock edition and additional useful features to Minecraft Java!
 
