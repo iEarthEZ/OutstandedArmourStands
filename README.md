@@ -2,7 +2,7 @@
 
 **Give your armour stands a little more character.**
 
-Outstanded Armour Stands is a Fabric mod for Minecraft Java Edition that makes armour stands more useful and expressive. Change their poses, dress them with your current equipment, give them a name, or use redstone to choose a pose.
+Outstanded Armour Stands is a Fabric mod for Minecraft Java Edition that makes armour stands more useful and expressive bringing all the features of bedrock edition and additional useful features to Minecraft Java!
 
 ## Features
 
