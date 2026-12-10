@@ -71,7 +71,3 @@ The built JAR will be placed in `build/libs/`.
 ## Feedback and contributions
 
 Found a bug or have an idea for another pose or feature? Open an issue in the project repository with the details and, where possible, steps to reproduce it.
-
----
-
-*Make your displays stand out.*
