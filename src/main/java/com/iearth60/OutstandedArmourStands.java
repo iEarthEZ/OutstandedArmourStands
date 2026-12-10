@@ -25,7 +25,7 @@ public class OutstandedArmourStands implements ModInitializer {
 			}
 		}));
 
-		LOGGER.info("hello");
+		ArmorStandPoses.register();
 	}
 
 	public static ResourceLocation id(String path) {
