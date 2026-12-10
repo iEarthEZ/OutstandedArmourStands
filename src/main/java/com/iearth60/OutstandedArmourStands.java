@@ -28,6 +28,7 @@ public class OutstandedArmourStands implements ModInitializer {
 		ArmorStandPoses.register();
 	}
 
+
 	public static ResourceLocation id(String path) {
 		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
 	}
