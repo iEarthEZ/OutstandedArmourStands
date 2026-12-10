@@ -9,6 +9,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 
 public final class ArmorStandNameFeature {
 
@@ -50,6 +52,15 @@ public final class ArmorStandNameFeature {
 
                 stand.setCustomName(customName);
                 stand.setCustomNameVisible(true);
+
+                level.playSound(
+                        null,
+                        stand.blockPosition(),
+                        SoundEvents.UI_BUTTON_CLICK.value(),
+                        SoundSource.PLAYERS,
+                        0.7F,
+                        1.1F
+                );
 
                 if (!player.getAbilities().instabuild) {
                     heldItem.shrink(1);

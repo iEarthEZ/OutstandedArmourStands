@@ -9,11 +9,15 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Rotations;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 
 public final class ArmorStandPoses {
 
@@ -152,8 +156,7 @@ public final class ArmorStandPoses {
                     r(4, 63, 8))
     );
 
-    private ArmorStandPoses() {
-    }
+    private ArmorStandPoses() { }
 
     public static void register() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
@@ -166,7 +169,6 @@ public final class ArmorStandPoses {
             if (entity instanceof ArmorStand stand) {
                 LAST_REDSTONE_POWER.remove(stand.getUUID());
             }
-
         });
 
         UseEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
@@ -185,9 +187,27 @@ public final class ArmorStandPoses {
 
             if (!level.isClientSide()) {
                 stand.setShowArms(true);
+
                 int currentPose = findCurrentPose(stand);
                 int nextPose = (currentPose + 1) % POSES.size();
-                applyPose(stand, POSES.get(nextPose));
+
+                Pose pose = POSES.get(nextPose);
+
+                applyPose(stand, pose);
+
+                level.playSound(
+                        null,
+                        stand.blockPosition(),
+                        SoundEvents.ARMOR_STAND_HIT,
+                        SoundSource.PLAYERS,
+                        0.65F,
+                        1.25F
+                );
+
+                player.displayClientMessage(
+                        createPoseMessage(pose),
+                        true
+                );
             }
 
             return InteractionResult.SUCCESS;
@@ -208,8 +228,11 @@ public final class ArmorStandPoses {
                 Integer previousPower = LAST_REDSTONE_POWER.put(id, power);
 
                 if (previousPower == null) {
+
                     if (power > 0) {
+
                         int index = poseIndexForPower(power);
+
                         applyPose(stand, POSES.get(index));
                     }
 
@@ -217,15 +240,42 @@ public final class ArmorStandPoses {
                 }
 
                 if (previousPower != power) {
+
                     int index = poseIndexForPower(power);
-                    applyPose(stand, POSES.get(index));
+
+                    Pose pose = POSES.get(index);
+
+                    applyPose(stand, pose);
+                    boolean poseChanged = findCurrentPose(stand) != index;
+
+                    if(poseChanged) {
+                        world.playSound(
+                                null,
+                                stand.blockPosition(),
+                                SoundEvents.ARMOR_STAND_HIT,
+                                SoundSource.PLAYERS,
+                                0.65F,
+                                1.25F
+                        );
+                    }
+
+                    for (var nearbyPlayer : world.players()) {
+
+                        if (nearbyPlayer.distanceToSqr(stand) <= 144.0) {
+
+                            nearbyPlayer.displayClientMessage(
+                                    createPoseMessage(pose),
+                                    true
+                            );
+                        }
+                    }
                 }
             }
         });
-
     }
 
     private static int poseIndexForPower(int power) {
+
         if (power <= 1) {
             return 0;
         }
@@ -246,8 +296,11 @@ public final class ArmorStandPoses {
     }
 
     private static int findCurrentPose(ArmorStand stand) {
+
         for (int i = 0; i < POSES.size(); i++) {
+
             Pose pose = POSES.get(i);
+
             if (
                     same(stand.getHeadPose(), pose.head()) &&
                             same(stand.getBodyPose(), pose.body()) &&
@@ -258,7 +311,6 @@ public final class ArmorStandPoses {
             ) {
                 return i;
             }
-
         }
 
         return -1;
@@ -270,5 +322,10 @@ public final class ArmorStandPoses {
                 Math.abs(a.getX() - b.getX()) < 0.05f &&
                         Math.abs(a.getY() - b.getY()) < 0.05f &&
                         Math.abs(a.getZ() - b.getZ()) < 0.05f;
+    }
+
+    private static Component createPoseMessage(Pose pose) {
+
+        return Component.literal("Pose: ").withStyle(ChatFormatting.GRAY).append(Component.literal(pose.name()).withStyle(ChatFormatting.YELLOW));
     }
 }

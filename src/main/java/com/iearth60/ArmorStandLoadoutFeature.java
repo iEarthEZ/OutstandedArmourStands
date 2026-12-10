@@ -7,8 +7,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 
 public final class ArmorStandLoadoutFeature {
 
@@ -64,6 +65,15 @@ public final class ArmorStandLoadoutFeature {
                 player.sendSystemMessage(Component.literal(
                         "Loadout swapped successfully!"
                 ));
+
+                level.playSound(
+                        null,
+                        stand.blockPosition(),
+                        SoundEvents.ARMOR_STAND_PLACE,
+                        SoundSource.PLAYERS,
+                        0.75F,
+                        1.15F
+                );
 
             } else {
                 player.sendSystemMessage(Component.literal(
