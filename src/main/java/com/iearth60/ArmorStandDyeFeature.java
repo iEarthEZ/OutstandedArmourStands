@@ -17,10 +17,10 @@ import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 
 @SuppressWarnings("UnstableApiUsage")
-public class ArmorStandDyeFeature {
+public final class ArmorStandDyeFeature {
 
-    public  static final AttachmentType<Integer> DYE_COLOR = AttachmentRegistry.create(
-            OutstandedArmourStands.id("armor_stand_accent_color"),
+    public static final AttachmentType<Integer> DYE_COLOR = AttachmentRegistry.create(
+            OutstandedArmourStands.id("armor_stand_dye_color"),
             builder -> builder
                     .persistent(Codec.INT)
                     .syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
@@ -30,43 +30,45 @@ public class ArmorStandDyeFeature {
 
     public static void register() {
         UseEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
-            if(!(entity instanceof ArmorStand stand)) {
+
+            if (!(entity instanceof ArmorStand stand)) {
                 return InteractionResult.PASS;
             }
 
-            if(player.isSpectator()) {
+            if (player.isSpectator()) {
                 return InteractionResult.PASS;
             }
 
             ItemStack heldItem = player.getItemInHand(hand);
-            if(!(heldItem.getItem() instanceof DyeItem dyeItem)) {
+
+            if (!(heldItem.getItem() instanceof DyeItem dyeItem)) {
                 return InteractionResult.PASS;
             }
 
             DyeColor dyeColor = dyeItem.getDyeColor();
 
-            if(level.isClientSide())
-            {
+            if (level.isClientSide()) {
                 return InteractionResult.SUCCESS;
             }
 
             int currentColor = stand.getAttachedOrElse(DYE_COLOR, -1);
+
             if (currentColor == dyeColor.getId()) {
                 player.displayClientMessage(
-                        Component.literal("This armor stand already has a ")
+                        Component.literal("This armour stand is already dyed ")
                                 .withStyle(ChatFormatting.GRAY)
-                                .append(Component.translatable("color.minecraft." + dyeColor.getName())
-                                    .withStyle(ChatFormatting.YELLOW))
-                        .append(Component.literal(" accent.").withStyle(ChatFormatting.GRAY)),
-                    true
+                                .append(Component.translatable(
+                                        "color.minecraft." + dyeColor.getName()
+                                ).withStyle(ChatFormatting.YELLOW)),
+                        true
                 );
+
                 return InteractionResult.SUCCESS;
             }
 
             stand.setAttached(DYE_COLOR, dyeColor.getId());
 
-            if (!player.getAbilities().instabuild)
-            {
+            if (!player.getAbilities().instabuild) {
                 heldItem.shrink(1);
             }
 
@@ -80,10 +82,11 @@ public class ArmorStandDyeFeature {
             );
 
             player.displayClientMessage(
-                    Component.literal("Armor stand accent: ")
+                    Component.literal("Armour stand dyed ")
                             .withStyle(ChatFormatting.GRAY)
-                            .append(Component.translatable("color.minecraft." + dyeColor.getName())
-                                    .withStyle(ChatFormatting.YELLOW)),
+                            .append(Component.translatable(
+                                    "color.minecraft." + dyeColor.getName()
+                            ).withStyle(ChatFormatting.YELLOW)),
                     true
             );
 
