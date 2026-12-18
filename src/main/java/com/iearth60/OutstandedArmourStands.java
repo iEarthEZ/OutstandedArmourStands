@@ -28,6 +28,7 @@ public class OutstandedArmourStands implements ModInitializer {
 		ArmorStandNameFeature.register();
 		ArmorStandLoadoutFeature.register();
 		ArmorStandPoses.register();
+		ArmorStandDyeFeature.register();
 	}
 
 
